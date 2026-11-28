@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>RSD Jersey Plug | Jerseys in Lagos</title>
+  <meta name="description" content="Order football jerseys in Lagos. Delivery to Ojo, LASU, Ikorodu, Berger and Agege.">
+  <meta name="theme-color" content="#121212">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./">
+        <img src="assets/logo.svg" alt="" width="40" height="40">
+        <span>RSD <em>Jersey Plug</em></span>
+      </a>
+      <button id="cart-button" class="btn">Cart <span id="cart-count" class="badge">0</span></button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1>Rep your team.</h1>
+      <p>Pick your jersey, choose a size and order. We deliver to <span id="areas"></span>.</p>
+    </section>
+
+    <div class="tools">
+      <div id="filters" class="chips" role="group" aria-label="Category"></div>
+      <input id="search" type="search" placeholder="Search team" aria-label="Search team">
+    </div>
+
+    <ul id="products" class="grid"></ul>
+  </main>
+
+  <footer class="wrap foot">
+    <p>RSD Jersey Plug, Lagos</p>
+    <p>Call or WhatsApp: <a id="phone-link"></a></p>
+  </footer>
+
+  <dialog id="sheet" aria-label="Details">
+    <button id="sheet-close" class="btn close" aria-label="Close">✕</button>
+    <div id="sheet-body"></div>
+  </dialog>
+
+  <script src="js/config.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
