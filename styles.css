@@ -66,3 +66,54 @@ dialog input, dialog select, dialog textarea, dialog .btn:not(.primary):not([ari
 .summary { display: flex; justify-content: space-between; gap: 12px; font-variant-numeric: tabular-nums; }
 pre { margin: 0; white-space: pre-wrap; background: var(--bg); border-radius: 10px; padding: 12px; font-size: .85rem; }
 .foot { margin-top: 40px; padding-block: 24px calc(24px + env(safe-area-inset-bottom)); color: var(--muted); border-top: 1px solid var(--line); }
+
+/* Home page */
+html { scroll-behavior: smooth; }
+section, #shop { scroll-margin-top: calc(80px + env(safe-area-inset-top)); }
+h2 { margin-bottom: 12px; }
+main > section { margin-bottom: 36px; }
+#how { margin-top: 40px; }
+.hero { display: grid; gap: 20px; align-items: center; margin-top: 16px; padding: 24px 20px; border: 1px solid var(--line); border-radius: 20px; background: radial-gradient(circle at 85% 15%, rgb(204 255 0 / .22), transparent 55%), var(--surface); }
+.hero .chips { margin-top: 16px; }
+a.btn { display: inline-block; text-decoration: none; }
+.hero-art { display: flex; justify-content: center; }
+.hero-art img { width: 48%; max-width: 220px; aspect-ratio: 4 / 5; object-fit: contain; background: #fff; border-radius: 16px; transform: rotate(-6deg); box-shadow: 0 12px 30px rgb(0 0 0 / .5); }
+.hero-art img + img { transform: rotate(6deg) translateY(14px); margin-left: -4%; }
+@media (min-width: 700px) { .hero { grid-template-columns: 1fr 1fr; padding: 40px; } }
+.strip { list-style: none; margin: 0; padding: 0 0 8px; display: grid; grid-auto-flow: column; grid-auto-columns: min(62%, 230px); gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; }
+.strip li { scroll-snap-align: start; }
+.promo { padding: 24px 20px; border-radius: 20px; background: var(--accent); color: var(--on-accent); }
+.steps { margin: 0; padding-left: 1.4em; display: grid; gap: 12px; }
+.steps li::marker { color: var(--accent); font-weight: 800; }
+.steps span { display: block; color: var(--muted); }
+.areas { list-style: none; margin: 0; padding: 0; }
+.areas li { display: flex; justify-content: space-between; gap: 12px; padding-block: 10px; border-bottom: 1px solid var(--line); }
+
+/* Name and number printing */
+fieldset { margin: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; display: grid; gap: 10px; min-width: 0; }
+legend { padding: 0 6px; }
+.print-preview { display: grid; justify-items: center; padding: 12px; border-radius: 10px; background: var(--bg); font-weight: 800; letter-spacing: .15em; }
+.print-preview b { font-size: 3rem; line-height: 1.1; color: var(--accent); }
+.big { font-size: 1.4rem; }
+
+/* WhatsApp button, pop-up and bottom menu */
+.float-chat { position: fixed; z-index: 6; right: max(16px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); padding: 12px 18px; border-radius: 99px; background: #25d366; color: #06210f; font-weight: 700; text-decoration: none; box-shadow: 0 8px 24px rgb(0 0 0 / .5); }
+.toast { position: fixed; z-index: 8; left: 16px; right: 16px; bottom: calc(80px + env(safe-area-inset-bottom)); max-width: 460px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px; border: 1px solid var(--accent); border-radius: 14px; background: var(--surface); }
+.tabs { display: none; }
+@media (max-width: 699px) {
+  body { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+  .tabs { position: fixed; z-index: 7; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(4, 1fr); padding-bottom: env(safe-area-inset-bottom); background: var(--surface); border-top: 1px solid var(--line); }
+  .tabs a, .tabs button { display: flex; align-items: center; justify-content: center; min-height: 60px; padding: 4px; border: 0; background: none; color: var(--text); font: 600 .85rem system-ui, sans-serif; text-decoration: none; text-align: center; cursor: pointer; }
+  .float-chat { bottom: calc(76px + env(safe-area-inset-bottom)); }
+}
+
+/* Movement, switched off for people who prefer less motion */
+@media (prefers-reduced-motion: no-preference) {
+  .card { transition: transform .2s, border-color .2s; }
+  .card:hover { transform: translateY(-4px); border-color: var(--accent); }
+  .btn:active { transform: scale(.97); }
+  .hero > div:first-child { animation: rise .6s ease both; }
+  dialog[open], .toast { animation: rise .25s ease both; }
+}
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }

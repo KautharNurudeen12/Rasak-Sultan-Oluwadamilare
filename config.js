@@ -11,6 +11,8 @@ const CONFIG = {
     { name: "Berger", fee: 3000 },
     { name: "Ikorodu", fee: 3500 },
   ],
+  // Sample extra charge in naira for printing a name and/or number on one jersey.
+  printFee: 3000,
   // Paste your Paystack PUBLIC key (starts with pk_) to switch on online payment.
   // Never put a secret key (sk_) anywhere in this project.
   paystackPublicKey: "",

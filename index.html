@@ -18,28 +18,75 @@
         <img src="logo.svg" alt="" width="40" height="40">
         <span>RSD <em>Jersey Plug</em></span>
       </a>
-      <button id="cart-button" class="btn">Cart <span id="cart-count" class="badge">0</span></button>
+      <button type="button" class="btn open-cart">Cart <span class="badge cart-count">0</span></button>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="hero">
-      <h1>Rep your team.</h1>
-      <p>Pick your jersey, choose a size and order. We deliver to <span id="areas"></span>.</p>
+    <section class="hero" id="home">
+      <div>
+        <h1>Rep your team.</h1>
+        <p>Pick your jersey, add your name and number, and we deliver to <span id="areas"></span>.</p>
+        <div class="chips">
+          <a class="btn primary" href="#shop">Shop jerseys</a>
+          <a class="btn chat-link" target="_blank" rel="noopener">Chat with us</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img src="barcelona.jpg" alt="">
+        <img src="psg.jpg" alt="">
+      </div>
     </section>
 
+    <section>
+      <h2>Top picks</h2>
+      <ul id="featured" class="strip"></ul>
+    </section>
+
+    <section class="promo">
+      <h2>Your name. Your number.</h2>
+      <p>Get it printed on your jersey for <b id="print-fee"></b> extra. Choose it when you pick your size.</p>
+    </section>
+
+    <h2 id="shop">All jerseys</h2>
     <div class="tools">
       <div id="filters" class="chips" role="group" aria-label="Category"></div>
       <input id="search" type="search" placeholder="Search team" aria-label="Search team">
     </div>
 
     <ul id="products" class="grid"></ul>
+
+    <section id="how">
+      <h2>How to order</h2>
+      <ol class="steps">
+        <li><b>Pick a jersey</b><span>Choose your size and any printing.</span></li>
+        <li><b>Check out</b><span>Enter your details and delivery area.</span></li>
+        <li><b>Send on WhatsApp</b><span>Press send so we receive your order.</span></li>
+      </ol>
+    </section>
+
+    <section>
+      <h2>Delivery fees</h2>
+      <ul id="delivery-list" class="areas"></ul>
+    </section>
   </main>
 
   <footer class="wrap foot">
     <p>RSD Jersey Plug, Lagos</p>
     <p>Call or WhatsApp: <a id="phone-link"></a></p>
   </footer>
+
+  <a class="float-chat chat-link" target="_blank" rel="noopener">WhatsApp us</a>
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" class="btn primary open-cart">View cart</button>
+  </div>
+  <nav class="tabs" aria-label="Main">
+    <a href="#home">Home</a>
+    <a href="#shop">Shop</a>
+    <a href="#how">How to order</a>
+    <button type="button" class="open-cart">Cart <span class="badge cart-count">0</span></button>
+  </nav>
 
   <dialog id="sheet" aria-label="Details">
     <button id="sheet-close" class="btn close" aria-label="Close">✕</button>

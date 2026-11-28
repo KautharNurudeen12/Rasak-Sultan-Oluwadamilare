@@ -17,6 +17,8 @@
   const productById = (id) => PRODUCTS.find((p) => p.id === id);
   const photo = (p) => el("img", { src: p.image, alt: p.name, className: "photo", loading: "lazy" });
 
+  const subtotal = () => Cart.subtotal(items, PRODUCTS, CONFIG.printFee);
+
   function load() {
     try { return Cart.clean(JSON.parse(localStorage.getItem(STORAGE_KEY)), PRODUCTS); }
     catch { return []; }
@@ -24,7 +26,31 @@
   function save(next) {
     items = next;
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify(items)); } catch { /* storage blocked */ }
-    $("#cart-count").textContent = Cart.count(items);
+    document.querySelectorAll(".cart-count").forEach((node) => { node.textContent = Cart.count(items); });
+  }
+
+  const card = (p) => el("li", {},
+    el("button", { type: "button", className: "btn card", onclick: () => showProduct(p) },
+      photo(p),
+      el("span", { className: "name", textContent: p.name }),
+      el("span", { className: "price", textContent: Cart.money(p.price) })));
+
+  let toastTimer;
+  function toast(message) {
+    $("#toast-text").textContent = message;
+    $("#toast").hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $("#toast").hidden = true; }, 4000);
+  }
+
+  function renderHome() {
+    $("#featured").replaceChildren(...PRODUCTS.filter((p) => p.featured).map(card));
+    $("#delivery-list").replaceChildren(...CONFIG.deliveryAreas.map((a) => el("li", {},
+      el("span", { textContent: a.name }),
+      el("b", { className: "price", textContent: Cart.money(a.fee) }))));
+    $("#print-fee").textContent = Cart.money(CONFIG.printFee);
+    const chat = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(`Hello ${CONFIG.storeName}, I have a question.`)}`;
+    document.querySelectorAll(".chat-link").forEach((link) => { link.href = chat; });
   }
 
   function renderFilters() {
@@ -40,11 +66,7 @@
     const query = $("#search").value.trim().toLowerCase();
     const matches = PRODUCTS.filter((p) =>
       (category === "All" || p.category === category) && p.name.toLowerCase().includes(query));
-    const cards = matches.map((p) => el("li", {},
-      el("button", { type: "button", className: "btn card", onclick: () => showProduct(p) },
-        photo(p),
-        el("span", { className: "name", textContent: p.name }),
-        el("span", { className: "price", textContent: Cart.money(p.price) }))));
+    const cards = matches.map(card);
     $("#products").replaceChildren(...(cards.length ? cards :
       [el("li", { className: "muted", textContent: "No jersey found. Try another team name." })]));
   }
@@ -57,7 +79,23 @@
 
   function showProduct(product) {
     let size = null;
-    const addButton = button("Select a size", () => { save(Cart.add(items, product.id, size)); showCart(); }, "btn primary block");
+    const canPrint = product.printable !== false;
+    const printName = el("input", { name: "printName", maxLength: 12, placeholder: "e.g. SULTAN", autocomplete: "off" });
+    const printNumber = el("input", { name: "printNumber", maxLength: 2, placeholder: "e.g. 10", inputMode: "numeric", autocomplete: "off" });
+    const price = el("p", { className: "price big", textContent: Cart.money(product.price) });
+    const preview = el("p", { className: "print-preview", hidden: true });
+    const print = () => ({ name: Cart.printName(printName.value), number: Cart.printNumber(printNumber.value) });
+    printName.oninput = printNumber.oninput = () => {
+      const p = print();
+      price.textContent = Cart.money(Cart.unitPrice({ id: product.id, ...p }, PRODUCTS, CONFIG.printFee));
+      preview.hidden = !(p.name || p.number);
+      preview.replaceChildren(el("span", { textContent: p.name }), el("b", { textContent: p.number }));
+    };
+    const addButton = button("Select a size", () => {
+      save(Cart.add(items, product.id, size, canPrint ? print() : {}));
+      sheet.close();
+      toast(`${product.name} added to cart`);
+    }, "btn primary block");
     addButton.disabled = true;
     const sizes = product.sizes.map((s) => {
       const chip = button(s, () => {
@@ -71,8 +109,11 @@
     });
     show(photo(product),
       el("h2", { textContent: product.name }),
-      el("p", { className: "price", textContent: Cart.money(product.price) }),
+      price,
       el("div", { className: "chips" }, ...sizes),
+      canPrint && el("fieldset", {},
+        el("legend", { textContent: `Add name and number (optional, +${Cart.money(CONFIG.printFee)})` }),
+        field("Name", printName), field("Number", printNumber), preview),
       addButton);
   }
 
@@ -84,7 +125,7 @@
     }
     const lines = items.map((item) => {
       const p = productById(item.id);
-      const step = (n) => () => { save(Cart.change(items, item.id, item.size, n)); showCart(); };
+      const step = (n) => () => { save(Cart.change(items, Cart.key(item), n)); showCart(); };
       const minus = button("−", step(-1));
       const plus = button("+", step(1));
       minus.ariaLabel = `Remove one ${p.name}`;
@@ -93,11 +134,11 @@
         el("img", { src: p.image, alt: "" }),
         el("div", {},
           el("p", { textContent: p.name }),
-          el("p", { className: "muted", textContent: `Size ${item.size} · ${Cart.money(p.price * item.qty)}` })),
+          el("p", { className: "muted", textContent: `Size ${item.size}${Cart.printLabel(item)} · ${Cart.money(Cart.unitPrice(item, PRODUCTS, CONFIG.printFee) * item.qty)}` })),
         el("div", { className: "qty" }, minus, el("b", { textContent: item.qty }), plus));
     });
     show(el("h2", { textContent: "Your cart" }), ...lines,
-      row("Subtotal", Cart.subtotal(items, PRODUCTS)),
+      row("Subtotal", subtotal()),
       button("Checkout", showCheckout, "btn primary block"));
   }
 
@@ -124,7 +165,7 @@
     const selectedArea = () => CONFIG.deliveryAreas.find((a) => a.name === area.value);
     const updateTotals = () => {
       const fee = selectedArea()?.fee ?? 0;
-      totals.replaceChildren(row("Delivery", fee), row("Total", Cart.subtotal(items, PRODUCTS) + fee));
+      totals.replaceChildren(row("Delivery", fee), row("Total", subtotal() + fee));
     };
     area.onchange = updateTotals;
     updateTotals();
@@ -157,7 +198,7 @@
         new window.PaystackPop().newTransaction({
           key: CONFIG.paystackPublicKey,
           email: order.customer.email,
-          amount: (Cart.subtotal(items, PRODUCTS) + order.area.fee) * 100, // kobo
+          amount: (subtotal() + order.area.fee) * 100, // kobo
           onSuccess: (transaction) => showMessage({ ...order, reference: transaction.reference }),
           onCancel: showCheckout,
           onError: showCheckout,
@@ -177,7 +218,7 @@
   }
 
   function showMessage(order) {
-    const message = Cart.orderMessage({ ...order, items, products: PRODUCTS, storeName: CONFIG.storeName });
+    const message = Cart.orderMessage({ ...order, items, products: PRODUCTS, storeName: CONFIG.storeName, printFee: CONFIG.printFee });
     const link = el("a", {
       className: "btn primary block", textContent: "Send on WhatsApp", target: "_blank", rel: "noopener",
       href: `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(message)}`,
@@ -201,9 +242,10 @@
   $("#areas").textContent = CONFIG.deliveryAreas.map((a) => a.name).join(", ");
   Object.assign($("#phone-link"), { textContent: CONFIG.phoneDisplay, href: `tel:+${CONFIG.whatsappNumber}` });
   $("#search").addEventListener("input", renderProducts);
-  $("#cart-button").addEventListener("click", showCart);
+  document.querySelectorAll(".open-cart").forEach((b) => b.addEventListener("click", () => { $("#toast").hidden = true; showCart(); }));
   $("#sheet-close").addEventListener("click", () => sheet.close());
   save(items);
+  renderHome();
   renderFilters();
   renderProducts();
 

@@ -1,5 +1,5 @@
 // Network first, so price changes show at once. The saved copy is used when offline.
-const CACHE = "rsd-v2";
+const CACHE = "rsd-v3";
 const CORE = ["./", "index.html", "styles.css", "config.js", "products.js", "cart.js", "app.js", "logo.svg", "manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
